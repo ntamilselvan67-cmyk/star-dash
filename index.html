@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STAR DASH</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:25px 15px;
+ background:linear-gradient(140deg,#090d20,#191044);
+ color:white;font-family:Arial,sans-serif;
+ text-align:center;min-height:100vh;
+}
+h1{color:#ffe45e;font-size:38px;margin:20px 0 8px}
+.sub{color:#b9b8d8}
+.panel{
+ max-width:430px;margin:25px auto;
+ background:#171d39;padding:22px;
+ border:1px solid #51518a;border-radius:22px;
+}
+.stats{display:flex;justify-content:space-around;gap:5px}
+.stat{font-size:13px;color:#bbb}
+.stat b{display:block;font-size:26px;color:#ffe45e;margin-top:7px}
+.grid{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:10px;margin:24px 0;
+}
+.tile{
+ aspect-ratio:1;border:0;border-radius:16px;
+ background:#30395e;color:white;font-size:40px;
+ touch-action:manipulation;
+}
+.tile:active{transform:scale(.93)}
+button{cursor:pointer}
+.start{
+ background:#ffe45e;color:#17152b;
+ border:0;border-radius:13px;padding:16px;
+ width:100%;font-size:18px;font-weight:bold;
+}
+#message{color:#ffe45e;min-height:25px;margin:18px 0}
+.small{color:#aaa;font-size:13px}
+</style>
+</head>
+<body>
+
+<h1>⭐ STAR DASH</h1>
+<div class="sub">Catch the stars. Become a champion!</div>
+
+<div class="panel">
+ <div class="stats">
+  <div class="stat">SCORE<b id="score">0</b></div>
+  <div class="stat">LEVEL<b id="level">1</b></div>
+  <div class="stat">TIME<b id="time">30</b></div>
+ </div>
+
+ <div id="message">Ready to play? 🚀</div>
+
+ <div class="grid">
+  <button class="tile" aria-label="Tile 1"></button>
+  <button class="tile" aria-label="Tile 2"></button>
+  <button class="tile" aria-label="Tile 3"></button>
+  <button class="tile" aria-label="Tile 4"></button>
+  <button class="tile" aria-label="Tile 5"></button>
+  <button class="tile" aria-label="Tile 6"></button>
+  <button class="tile" aria-label="Tile 7"></button>
+  <button class="tile" aria-label="Tile 8"></button>
+  <button class="tile" aria-label="Tile 9"></button>
+ </div>
+
+ <button class="start" id="start">START GAME 🚀</button>
+
+ <p class="small">Tap the ⭐ before it moves!</p>
+ <p class="small">🏆 Best score: <b id="best">0</b></p>
+</div>
+
+<script>
+const tiles=[...document.querySelectorAll(".tile")];
+const scoreEl=document.getElementById("score");
+const levelEl=document.getElementById("level");
+const timeEl=document.getElementById("time");
+const message=document.getElementById("message");
+const startBtn=document.getElementById("start");
+const bestEl=document.getElementById("best");
+
+let score=0,time=30,level=1;
+let active=-1,playing=false,timer=null;
+let best=Number(localStorage.getItem("starDashBest")||0);
+
+bestEl.textContent=best;
+
+function showStar(){
+ tiles.forEach(t=>t.textContent="");
+ active=Math.floor(Math.random()*tiles.length);
+ tiles[active].textContent="⭐";
+}
+
+function finish(){
+ playing=false;
+ clearInterval(timer);
+ tiles.forEach(t=>t.textContent="");
+ if(score>best){
+  best=score;
+  localStorage.setItem("starDashBest",best);
+  bestEl.textContent=best;
+ }
+ message.textContent="🏆 Game Over! Score: "+score;
+ startBtn.textContent="PLAY AGAIN 🔄";
+}
+
+function begin(){
+ clearInterval(timer);
+ score=0;time=30;level=1;playing=true;
+ scoreEl.textContent=score;
+ timeEl.textContent=time;
+ levelEl.textContent=level;
+ message.textContent="Catch the stars! ⭐";
+ startBtn.textContent="RESTART GAME";
+ showStar();
+
+ timer=setInterval(()=>{
+  time--;
+  timeEl.textContent=time;
+  if(time<=0)finish();
+ },1000);
+}
+
+tiles.forEach((tile,index)=>{
+ tile.addEventListener("click",()=>{
+  if(!playing)return;
+  if(index===active){
+   score++;
+   scoreEl.textContent=score;
+   level=Math.min(10,Math.floor(score/5)+1);
+   levelEl.textContent=level;
+   message.textContent="Amazing! +1 ⭐";
+   showStar();
+  }else{
+   message.textContent="Find the star! ✨";
+  }
+ });
+});
+
+startBtn.addEventListener("click",begin);
+</script>
+
+</body>
+</html>
